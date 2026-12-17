@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
+
+const schibsted = localFont({
+  src: "../fonts/schibsted-grotesk-variable.woff2",
+  weight: "400 900",
+  display: "swap",
+  variable: "--font-sans",
+});
 
 export const metadata: Metadata = {
   title: "nomadshott — photographe, vidéaste, graphiste",
@@ -18,7 +26,7 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr">
+    <html lang="fr" className={schibsted.variable}>
       <body>{children}</body>
     </html>
   );
