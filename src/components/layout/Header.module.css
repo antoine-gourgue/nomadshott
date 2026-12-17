@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--gutter);
-  animation: appear 0.8s ease 1.3s both;
+  animation: appear 0.8s ease 1.3s backwards;
 }
 
 .logo {
