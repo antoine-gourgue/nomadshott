@@ -4,7 +4,8 @@ Parcours : produit (réel), adapté en **portfolio** : tout le kit filmé ensemb
 Marque : nomadshott · Métiers : photographe, vidéaste, graphiste
 Activité : à confirmer (nom réel, ville ou zone, clientèle, type de projets)
 Stack : Next.js (App Router), TypeScript strict (`strict`, aucun `any` implicite)
-Structure : one-page 3D au scroll + une page par projet ou série
+Structure : accueil 3D au scroll + une page par projet + une page /contact (formulaire, zone, délai, deux lignes sur lui) ;
+pas de page « À propos »
 
 ## Film (Kling 4.0, piloté par le défilement)
 Un seul studio noir, tout le kit composé sur une table. Orbite de la caméra autour de l'ensemble,
