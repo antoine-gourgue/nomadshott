@@ -23,6 +23,8 @@ Risque à tester avant tout film : une image clé d'essai de l'ensemble (plusieu
 Couleurs : noir et blanc, sans accent (les photos et vidéos du portfolio portent la couleur)
 Thème : sombre (style par défaut du skill)
 Inspiration : aucune → style par défaut
+Direction retenue : « Monumental » (nom entier NOMADSHOTT en mot géant derrière le kit, menu vertical à droite,
+légende centrée, projets N&B au repos) en Schibsted Grotesk, rayon 0 partout
 
 ## Médias
 Photos, vidéos et travaux graphiques : dossier d'originaux HD fourni par le client, rangé par projet
