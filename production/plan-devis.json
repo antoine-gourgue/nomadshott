@@ -1,0 +1,16 @@
+{
+  "titre": "nomadshott — kit complet en studio noir, film en 6 plans (formule complète)",
+  "images": [
+    {"modele": "nano_banana_3", "resolution": "4k", "nombre": 2, "note": "image maîtresse du kit (K1), 2 essais — sert aussi d'image d'essai de l'ensemble"},
+    {"modele": "nano_banana_3", "resolution": "4k", "nombre": 10, "note": "5 vues de fin de plan (K2 à K6), 2 essais chacune"},
+    {"modele": "upscale_image", "resolution": "4k", "nombre": 3, "note": "agrandissements des gros plans GH6, D7100, iPhone"}
+  ],
+  "videos": [
+    {"nom": "P1 révélation du kit", "duree": 5, "prises": 2},
+    {"nom": "P2 orbite vers la GH6 (Vidéo)", "duree": 5, "prises": 2},
+    {"nom": "P3 orbite vers la D7100 (Photo)", "duree": 5, "prises": 2},
+    {"nom": "P4 orbite vers l'iPhone sur l'Osmo (Mobile)", "duree": 5, "prises": 2},
+    {"nom": "P5 orbite vers le MacBook (Montage & graphisme)", "duree": 5, "prises": 2},
+    {"nom": "P6 montée jusqu'à la vue du dessus", "duree": 5, "prises": 2}
+  ]
+}
