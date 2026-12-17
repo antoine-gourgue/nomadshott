@@ -44,3 +44,6 @@ next-env.d.ts
 /production/*
 !/production/NOTES.md
 !/production/plan-devis.json
+
+# IDE
+.idea/
