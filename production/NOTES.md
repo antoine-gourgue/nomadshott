@@ -63,3 +63,36 @@ Fidélité du contour à ≤ 2 px (rapport au plafond mesuré sur le guide lui-m
 | K6 dessus | a | 86 % | 96 % | 0,90 | 1,000 | a et b quasi identiques |
 
 Fichiers : `sources/final/K0.png` à `K6.png` ; planches de contrôle `rendu/keyframes/planche-K2.jpg` à `K6.jpg`.
+
+## Film — validation 2 acceptée le 2026-12-17 (formule complète)
+Journal des crédits (vidéo) :
+
+| Job | Plan | Modèle | Crédits |
+|---|---|---|---|
+| c5451a03 | P1 prise a | kling4_0 1080p 5 s | 18,75 |
+| d1dd889d | P1 prise b | kling4_0 1080p 5 s | 18,75 |
+| d8714fda | P2 prise a | kling4_0 1080p 5 s | 18,75 |
+| 9b269a67 | P2 prise b | kling4_0 1080p 5 s | 18,75 |
+| 968b7250 | P3 prise a | kling4_0 1080p 5 s | 18,75 |
+| 1323da46 | P3 prise b | kling4_0 1080p 5 s | 18,75 |
+| b7d11408 | P4 prise a | kling4_0 1080p 5 s | 18,75 |
+| 8a755c64 | P4 prise b | kling4_0 1080p 5 s | 18,75 |
+| 602ca711 | P5 prise a | kling4_0 1080p 5 s | 18,75 |
+| 017b8cd4 | P5 prise b | kling4_0 1080p 5 s | 18,75 |
+| 5fe0a020 | P6 prise a | kling4_0 1080p 5 s | 18,75 |
+| d137fbd2 | P6 prise b | kling4_0 1080p 5 s | 18,75 |
+
+Une première prise P2-a a échoué côté serveur avant création (HTTP 520, non facturée) ; relancée.
+Solde Higgsfield : 1 184 → 959. Film : 225 / 225. Total projet : 251 crédits (devis 255).
+
+| Plan | Retenue | Raccord début / fin (écart moyen, niveaux sur 255) | Écartée |
+|---|---|---|---|
+| P1 révélation K0 → K1 | b | 0,19 / 0,92 | a : équivalente |
+| P2 vers la GH6 K1 → K2 | a | 0,88 / 0,98 | b : équivalente |
+| P3 vers la D7100 K2 → K3 | a | 0,90 / 0,99 | b : équivalente |
+| P4 vers l'iPhone K3 → K4 | a | 0,89 / 0,85 | b : objet fantôme en bas à droite (frames 34 à 46) |
+| P5 vers le MacBook K4 → K5 | a | 0,72 / 1,03 | b : équivalente |
+| P6 vue du dessus K5 → K6 | a | 0,99 / 0,73 | b : équivalente |
+
+Aucune coupure détectée (saut image à image ≤ 3 × la médiane). 1920×1080, 24 i/s, 121 images par plan.
+Prises retenues : `sources/film/retenus/P1.mp4` à `P6.mp4` ; aperçu monté : `rendu/film/apercu-film.mp4` (30 s).
