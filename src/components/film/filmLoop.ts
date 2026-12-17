@@ -10,6 +10,9 @@ export const FILM_LENGTH = 6;
 /** Screens of scroll of the pinned scene: the film, then a short hold on the top view. */
 export const SCENE_LENGTH = FILM_LENGTH + 0.6;
 
+/** Downward offset of the kit while the opening wordmark is shown, as a share of the viewport height. */
+const OPENING_SHIFT = 0.07;
+
 /** DOM nodes driven by the film loop. */
 export interface FilmElements {
   readonly section: HTMLElement;
@@ -213,8 +216,10 @@ export function startFilmLoop(elements: FilmElements): () => void {
       showStills(position);
     }
 
-    const zoom = portrait.matches ? 1 + 0.75 * smootherstep(range(position, last - 0.85, last)) : 1;
+    const zoom = portrait.matches ? 1 - 0.4 * smootherstep(range(position, last - 0.85, last)) : 1;
     stage.style.setProperty("--zoom", zoom.toFixed(4));
+    const shift = OPENING_SHIFT * innerHeight * (1 - smootherstep(range(position, 1, 1.8)));
+    stage.style.setProperty("--shift", `${shift.toFixed(1)}px`);
 
     const inFilm = scroll < FILM_LENGTH - 0.05;
     menu.dataset.visible = String(inFilm);
