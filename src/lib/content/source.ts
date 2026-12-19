@@ -1,0 +1,77 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { client } from "@/sanity/client";
+import { sanityConfigured } from "@/sanity/env";
+import { toHomeSections, toProjects, toSiteIdentity } from "@/sanity/map";
+import type { RawProject, RawSection } from "@/sanity/map";
+import { HOME_QUERY, PROJECTS_QUERY, SETTINGS_QUERY } from "@/sanity/queries";
+import { LOCAL_HOME } from "./home";
+import type { HomeSection } from "./home";
+import { PROJECTS } from "./projects";
+import type { Project } from "./projects";
+import { SITE } from "./site";
+import type { SiteIdentity } from "./site";
+
+/** Cache tag of everything read from the back office, refreshed when the studio publishes. */
+export const CONTENT_TAG = "sanity";
+
+/** Identity of the site from the back office. */
+async function fetchSettings(): Promise<SiteIdentity> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+  const raw = await client.fetch<Partial<Record<keyof SiteIdentity, string | null>> | null>(SETTINGS_QUERY);
+  return toSiteIdentity(raw, SITE);
+}
+
+/** Home sections from the back office, or null while its home page does not exist. */
+async function fetchHome(): Promise<HomeSection[] | null> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+  const [raw, site] = await Promise.all([
+    client.fetch<{ sections?: RawSection[] | null } | null>(HOME_QUERY),
+    fetchSettings(),
+  ]);
+  return raw ? toHomeSections(raw.sections, site) : null;
+}
+
+/** Projects from the back office: those of the home grid in its order, then the others. */
+async function fetchProjects(): Promise<Project[]> {
+  "use cache";
+  cacheTag(CONTENT_TAG);
+  cacheLife("hours");
+  const raw = await client.fetch<{ grid?: (RawProject | null)[] | null; all?: RawProject[] | null }>(PROJECTS_QUERY);
+  const grid = toProjects(raw.grid);
+  const listed = new Set(grid.map((project) => project.slug));
+  return [...grid, ...toProjects(raw.all).filter((project) => !listed.has(project.slug))];
+}
+
+/** Identity of the site: the back office's once it is set up, the one written in the code before. */
+export async function getSiteIdentity(): Promise<SiteIdentity> {
+  return sanityConfigured ? fetchSettings() : SITE;
+}
+
+/**
+ * Sections of the home page after the film: the back office's once its home page exists,
+ * the ones written in the code before.
+ */
+export async function getHomeSections(): Promise<readonly HomeSection[]> {
+  if (!sanityConfigured) return LOCAL_HOME;
+  return (await fetchHome()) ?? LOCAL_HOME;
+}
+
+/** Every project with a page, in the order of the home grid. */
+export async function getProjects(): Promise<readonly Project[]> {
+  if (!sanityConfigured) return PROJECTS;
+  const projects = await fetchProjects();
+  return projects.length > 0 ? projects : PROJECTS;
+}
+
+/** The project at `slug`, and the one shown after it (wrapping to the first). */
+export async function getProject(slug: string): Promise<{ project: Project; next: Project | undefined } | null> {
+  const projects = await getProjects();
+  const index = projects.findIndex((project) => project.slug === slug);
+  const project = projects[index];
+  if (!project) return null;
+  return { project, next: projects.length > 1 ? projects[(index + 1) % projects.length] : undefined };
+}
