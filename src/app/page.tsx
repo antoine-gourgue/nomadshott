@@ -1,10 +1,18 @@
+import { FilmScene } from "@/components/film/FilmScene";
+import { Header } from "@/components/layout/Header";
+import { ProgressBar } from "@/components/layout/ProgressBar";
+
 /**
- * Home page placeholder until the scroll-driven film is wired in.
+ * Home page: the gear film scrubbed by the scroll.
  */
-export default function HomePage() {
+export default function Home() {
   return (
-    <main>
-      <h1>nomadshott</h1>
-    </main>
+    <>
+      <ProgressBar />
+      <Header />
+      <main>
+        <FilmScene />
+      </main>
+    </>
   );
 }
