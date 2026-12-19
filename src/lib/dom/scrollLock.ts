@@ -1,0 +1,27 @@
+/** Keys that scroll the page. */
+const SCROLL_KEYS = new Set([" ", "PageDown", "PageUp", "ArrowDown", "ArrowUp", "Home", "End"]);
+
+/**
+ * Holds the page at `y` until the returned function is called: the wheel, touch drags and
+ * the scroll keys do nothing, and any other scroll (the scrollbar) is brought back to `y`.
+ */
+export function lockScroll(y: number): () => void {
+  const block = (event: Event): void => event.preventDefault();
+  const blockKeys = (event: KeyboardEvent): void => {
+    if (SCROLL_KEYS.has(event.key)) event.preventDefault();
+  };
+  const hold = (): void => {
+    if (Math.abs(scrollY - y) > 0.5) scrollTo(0, y);
+  };
+  addEventListener("wheel", block, { passive: false });
+  addEventListener("touchmove", block, { passive: false });
+  addEventListener("keydown", blockKeys);
+  addEventListener("scroll", hold);
+  scrollTo(0, y);
+  return () => {
+    removeEventListener("wheel", block);
+    removeEventListener("touchmove", block);
+    removeEventListener("keydown", blockKeys);
+    removeEventListener("scroll", hold);
+  };
+}
