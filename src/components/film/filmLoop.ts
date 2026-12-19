@@ -2,13 +2,17 @@ import { FILM_CHAPTERS } from "@/lib/content/chapters";
 import { FILM_SOURCES, filmData } from "@/lib/film/data";
 import { catchUp, clamp, range, smootherstep } from "@/lib/film/math";
 import { FilmReveal } from "@/lib/film/reveal";
+import { drawIris, shutterState } from "@/lib/film/shutter";
 import { createTimeline } from "@/lib/film/timeline";
 
 /** Screens of scroll that drive the film, from the end of the reveal to the top view. */
 export const FILM_LENGTH = 6;
 
-/** Screens of scroll of the pinned scene: the film, then a short hold on the top view. */
-export const SCENE_LENGTH = FILM_LENGTH + 0.6;
+/**
+ * Screens of scroll of the pinned scene: the film, then the giant word on the top view
+ * and the iris that closes to black.
+ */
+export const SCENE_LENGTH = FILM_LENGTH + 1.2;
 
 /** Downward offset of the kit while the opening wordmark is shown, as a share of the viewport height. */
 const OPENING_SHIFT = 0.07;
@@ -28,6 +32,8 @@ export interface FilmElements {
   readonly captionGear: HTMLElement;
   readonly captionLine: HTMLElement;
   readonly hint: HTMLElement;
+  readonly endWord: HTMLElement;
+  readonly iris: SVGSVGElement;
 }
 
 /** Snapshot of the loop exposed on `window.__film` in development, for the browser checks. */
@@ -54,6 +60,7 @@ declare global {
  */
 export function startFilmLoop(elements: FilmElements): () => void {
   const { section, stage, video, stills, shade, intro, menu, menuLinks, caption, hint } = elements;
+  const { endWord, iris } = elements;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   const timeline = createTimeline(filmData, FILM_LENGTH);
@@ -72,6 +79,8 @@ export function startFilmLoop(elements: FilmElements): () => void {
   let activeChapter = -2;
   let captionChapter = -2;
   let captionOn = false;
+  let lastOpen = -1;
+  let lastWord = -1;
   let previousNow = performance.now();
   let frameId = 0;
 
@@ -105,6 +114,19 @@ export function startFilmLoop(elements: FilmElements): () => void {
         if (!signal.aborted) unavailable = true;
       });
   }
+
+  const showShutter = (scroll: number): void => {
+    const state = shutterState(scroll, { filmEnd: FILM_LENGTH, sceneEnd: SCENE_LENGTH });
+    if (Math.abs(state.word - lastWord) > 1e-4) {
+      lastWord = state.word;
+      endWord.style.opacity = state.word.toFixed(3);
+      endWord.style.filter = reduced || state.word >= 0.999 ? "none" : `blur(${((1 - state.word) * 14).toFixed(2)}px)`;
+    }
+    const open = reduced ? 1 : state.open;
+    if (Math.abs(open - lastOpen) < 1e-4) return;
+    lastOpen = open;
+    drawIris(iris, open);
+  };
 
   const scrollRange = (): number => Math.max(1, section.offsetHeight - innerHeight);
   const yAt = (scroll: number): number => section.offsetTop + (scroll / SCENE_LENGTH) * scrollRange();
@@ -235,6 +257,8 @@ export function startFilmLoop(elements: FilmElements): () => void {
         ? position >= chapterIndex + 1.5 && position <= chapterIndex + 2.32
         : position >= chapterIndex + 1.85 && position <= chapterIndex + 2.6);
     setCaption(clamp(chapterIndex, 0, FILM_CHAPTERS.length - 1), captionVisible);
+
+    showShutter(scroll);
 
     intro.style.opacity = (1 - smootherstep(range(scroll, 0.1, 0.55))).toFixed(3);
     intro.style.translate = `0 ${(-24 * range(scroll, 0, 0.55)).toFixed(1)}px`;
