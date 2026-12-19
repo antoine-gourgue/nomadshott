@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PhotoGallery } from "@/components/media/PhotoGallery";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
-import { findProject, nextProject } from "@/lib/content/projects";
+import { getProject } from "@/lib/content/source";
 
 const MISSING = "à fournir";
 
@@ -17,9 +17,9 @@ export interface ProjectContentProps {
  */
 export async function ProjectContent({ params }: ProjectContentProps) {
   const { slug } = await params;
-  const project = findProject(slug);
-  if (!project) notFound();
-  const next = nextProject(slug);
+  const found = await getProject(slug);
+  if (!found) notFound();
+  const { project, next } = found;
   const facts = [
     ["Métier", project.craft],
     ["Client", project.client ?? MISSING],
