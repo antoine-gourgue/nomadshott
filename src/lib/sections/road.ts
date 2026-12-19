@@ -1,6 +1,6 @@
 import { clamp, range, smootherstep } from "@/lib/film/math";
 
-/** Share of the section during which the first photo comes out of the black. */
+/** Share of the section during which the first photo settles and the texts come in. */
 export const ROAD_ENTRY = 0.1;
 
 /** Share of the section after which the texts fade before the next section. */
@@ -40,13 +40,13 @@ export interface RoadState {
 
 /**
  * Scenes that rise from the bottom with a soft edge while the previous one darkens;
- * the first one comes out of the black and loses its blur. Never a crossfade between
- * two photos. `progress` is the share of the section scrolled, 0 to 1.
+ * the first one is there from the start, revealed by the iris, and settles. Never a
+ * crossfade between two photos. `progress` is the share of the section scrolled, 0 to 1.
  */
 export function roadState(progress: number, count: number): RoadState {
   const entry = smootherstep(range(progress, 0, ROAD_ENTRY));
   const q = range(progress, ROAD_ENTRY, 0.97) * (count - 1);
-  const rise = (i: number): number => (i === 0 ? entry : smootherstep(range(q, i - 0.7, i - 0.04)));
+  const rise = (i: number): number => (i === 0 ? 1 : smootherstep(range(q, i - 0.7, i - 0.04)));
   const exit = 1 - smootherstep(range(progress, TEXT_EXIT[0], TEXT_EXIT[1]));
 
   const scenes = Array.from({ length: count }, (_, i): RoadSceneState => {
@@ -57,14 +57,14 @@ export function roadState(progress: number, count: number): RoadState {
     const edge = shown * (100 + EDGE) - EDGE;
     return {
       visible: shown > 0.002 && !covered,
-      opacity: i === 0 ? entry : shown > 0 ? 1 : 0,
+      opacity: shown > 0 ? 1 : 0,
       mask:
         i === 0 || shown >= 1
           ? "none"
           : `linear-gradient(0deg, #000 ${edge.toFixed(2)}%, transparent ${(edge + EDGE).toFixed(2)}%)`,
-      scale: (i === 0 ? 1.16 - 0.16 * entry : 1.14 - 0.14 * shown) + 0.04 * hold,
+      scale: (i === 0 ? 1.08 - 0.08 * entry : 1.14 - 0.14 * shown) + 0.04 * hold,
       shift: i === 0 ? 0 : (1 - shown) * 6,
-      blur: i === 0 ? (1 - entry) * 28 : 0,
+      blur: 0,
       brightness: 1 - 0.6 * next,
     };
   });
@@ -80,11 +80,12 @@ export function roadState(progress: number, count: number): RoadState {
 }
 
 /**
- * Reduced motion: the same scenes replace each other at once, without fade or zoom.
+ * Reduced motion: the first photo replaces the film at once, then the scenes replace
+ * each other the same way, without fade or zoom.
  */
 export function roadStateStill(progress: number, count: number): RoadState {
-  const active = progress < 0.02 ? -1 : Math.min(count - 1, Math.floor(range(progress, 0.02, 0.97) * count));
-  const shown = active >= 0 && progress < 0.95 ? 1 : 0;
+  const active = Math.min(count - 1, Math.floor(range(progress, 0, 0.97) * count));
+  const shown = progress < 0.95 ? 1 : 0;
   return {
     scenes: Array.from({ length: count }, (_, i): RoadSceneState => ({
       visible: i === active,
