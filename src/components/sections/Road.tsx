@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Iris } from "@/components/film/Iris";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { lockScroll } from "@/lib/dom/scrollLock";
 import type { CSSProperties } from "react";
 import type { RoadSection } from "@/lib/content/home";
 import { clamp } from "@/lib/film/math";
@@ -29,7 +30,8 @@ export interface RoadProps {
  *
  * Right after the film, the section slides under its last screen, transparent, and pins
  * when the film unpins: the iris the film closed to black then reopens on the first
- * photo, on its own once launched (a direct cut when motion is reduced).
+ * photo, on its own once launched, the page held still meanwhile (a direct cut, with no
+ * hold, when motion is reduced).
  */
 export function Road({ section, number, afterFilm }: RoadProps) {
   const scenes = section.scenes;
@@ -60,6 +62,7 @@ export function Road({ section, number, afterFilm }: RoadProps) {
     let armed = false;
     let openedAt: number | null = null;
     let irisOpen = 1;
+    let unlock: (() => void) | null = null;
 
     const rawProgress = (): number => (scrollY - root.offsetTop) / Math.max(1, root.offsetHeight - innerHeight);
 
@@ -70,9 +73,16 @@ export function Road({ section, number, afterFilm }: RoadProps) {
         armed = !reduced;
         openedAt = null;
       } else if (armed) {
-        openedAt ??= performance.now();
+        if (openedAt === null) {
+          openedAt = performance.now();
+          unlock = lockScroll(root.offsetTop);
+        }
         open = reopening(performance.now() - openedAt);
-        if (open >= 1) armed = false;
+        if (open >= 1) {
+          armed = false;
+          unlock?.();
+          unlock = null;
+        }
       }
       if (open === irisOpen) return;
       irisOpen = open;
@@ -144,6 +154,7 @@ export function Road({ section, number, afterFilm }: RoadProps) {
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frameId);
+      unlock?.();
     };
   }, [afterFilm, count]);
 
