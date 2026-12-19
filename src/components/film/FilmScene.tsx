@@ -11,6 +11,12 @@ import styles from "./FilmScene.module.css";
 
 const WORDMARK = "NOMADSHOTT";
 
+/** Props of {@link FilmScene}. */
+export interface FilmSceneProps {
+  /** True when « Sur la route » comes next and reopens the lens the film closes. */
+  readonly closesOnLens: boolean;
+}
+
 const STILL_ALTS = [
   "",
   "Le matériel de nomadshott en studio noir : Lumix GH6, Nikon D7100, iPhone sur stabilisateur et MacBook Pro.",
@@ -24,9 +30,9 @@ const STILL_ALTS = [
 /**
  * Pinned home page scene: the gear film scrubbed by the scroll, with the opening
  * wordmark, the chapter menu, the captions, and at the end the giant word on the top
- * view and the iris that closes to black.
+ * view and, when « Sur la route » follows, the iris that closes to black.
  */
-export function FilmScene() {
+export function FilmScene({ closesOnLens }: FilmSceneProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -92,8 +98,9 @@ export function FilmScene() {
       hint,
       endWord,
       iris,
+      closesOnLens,
     });
-  }, []);
+  }, [closesOnLens]);
 
   return (
     <section
