@@ -31,3 +31,10 @@ export interface Video {
 export function missingPhoto(brief: string, width = 3, height = 2): Photo {
   return { src: null, alt: "", brief, width, height };
 }
+
+/**
+ * One of the client's photos, served from `public/photos` (`path` without extension).
+ */
+export function clientPhoto(path: string, alt: string, width: number, height: number): Photo {
+  return { src: `/photos/${path}.jpg`, alt, brief: alt, width, height };
+}
