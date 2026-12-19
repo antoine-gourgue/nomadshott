@@ -17,10 +17,12 @@ export interface Photo {
   readonly settings?: PhotoSettings;
 }
 
-/** One of the client's videos; `src` stays null until the file is provided. */
+/** One of the client's videos, hosted on Vimeo or YouTube and played on click. */
 export interface Video {
-  readonly src: string | null;
-  readonly poster: string | null;
+  /** Address of the video on Vimeo or YouTube, null until the client provides it. */
+  readonly url: string | null;
+  /** Image shown before playing; a plain frame when null. */
+  readonly poster: Photo | null;
   /** What the video should show, written in its frame while it is missing. */
   readonly brief: string;
 }
