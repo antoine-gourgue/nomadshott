@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 
 const schibsted = localFont({
-  src: "../fonts/schibsted-grotesk-variable.woff2",
+  src: "../../fonts/schibsted-grotesk-variable.woff2",
   weight: "400 900",
   display: "swap",
   variable: "--font-schibsted",
