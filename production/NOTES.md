@@ -234,3 +234,11 @@ réincrustation des vraies captures sur les écrans dans la vidéo (suivi des 4 
     `sources/film-v2/retenus/old-trepied/`.
   - Montage : 32,5 s, 781 images ; maître 18,9 Mo, défilement 22,6 Mo, mobile 9,3 Mo. Aperçu :
     `rendu/film-v2/apercu-film-v2.mp4`.
+
+## Sections de la page — 2026-12-19
+- Tailwind CSS v4 installé (PR #4) ; le film garde ses modules CSS, rendu identique mesuré (47 éléments).
+- Premières sections sans média (PR #5) : Matériel & logiciels, appel au contact, pied de page.
+- À confirmer avec le client : délai de réponse (48 h affiché), ville affichée (Biarritz), marques du 100-300 mm et du
+  10 mm, e-mail public, mentions légales.
+- En attente de ses médias (originaux HD, aucune image générée) : 4 photos « Sur la route » avec leurs EXIF, le
+  showreel, 6 à 9 projets (photos ou vidéo, client, année, rôle) ; les 4 chiffres de la transition de fin.
