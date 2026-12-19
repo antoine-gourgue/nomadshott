@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { FILM_CHAPTERS } from "@/lib/content/chapters";
 import { KEYFRAME_STILLS } from "@/lib/film/data";
 import { SCENE_LENGTH, startFilmLoop } from "./filmLoop";
+import { Iris } from "./Iris";
 import styles from "./FilmScene.module.css";
 
 const WORDMARK = "NOMADSHOTT";
@@ -22,7 +23,8 @@ const STILL_ALTS = [
 
 /**
  * Pinned home page scene: the gear film scrubbed by the scroll, with the opening
- * wordmark, the chapter menu and the captions.
+ * wordmark, the chapter menu, the captions, and at the end the giant word on the top
+ * view and the iris that closes to black.
  */
 export function FilmScene() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -38,6 +40,8 @@ export function FilmScene() {
   const captionGearRef = useRef<HTMLParagraphElement>(null);
   const captionLineRef = useRef<HTMLParagraphElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
+  const endWordRef = useRef<HTMLParagraphElement>(null);
+  const irisRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -51,6 +55,8 @@ export function FilmScene() {
     const captionGear = captionGearRef.current;
     const captionLine = captionLineRef.current;
     const hint = hintRef.current;
+    const endWord = endWordRef.current;
+    const iris = irisRef.current;
     const stills = stillRefs.current.filter((still): still is HTMLImageElement => still !== null);
     const menuLinks = linkRefs.current.filter((link): link is HTMLAnchorElement => link !== null);
     if (
@@ -64,7 +70,9 @@ export function FilmScene() {
       !captionNumber ||
       !captionGear ||
       !captionLine ||
-      !hint
+      !hint ||
+      !endWord ||
+      !iris
     ) {
       return undefined;
     }
@@ -82,6 +90,8 @@ export function FilmScene() {
       captionGear,
       captionLine,
       hint,
+      endWord,
+      iris,
     });
   }, []);
 
@@ -115,6 +125,10 @@ export function FilmScene() {
             <video ref={videoRef} className={styles.video} muted playsInline preload="auto" aria-hidden="true" />
           </div>
         </div>
+
+        <p ref={endWordRef} className={styles.endWord} aria-hidden="true">
+          {WORDMARK}
+        </p>
 
         <div ref={shadeRef} className={styles.shade} aria-hidden="true" />
 
@@ -150,6 +164,8 @@ export function FilmScene() {
           <p ref={captionGearRef} className={styles.captionGear} />
           <p ref={captionLineRef} className={styles.captionLine} />
         </div>
+
+        <Iris ref={irisRef} className={styles.iris} />
 
         <div ref={hintRef} className={styles.hint}>
           Faire défiler
