@@ -1,7 +1,7 @@
 import { FILM_CHAPTERS } from "./chapters";
 
 /** Sections of the home page after the film, in scroll order. */
-export const HOME_SECTIONS = ["road", "showreel", "projects", "gear", "contact"] as const;
+export const HOME_SECTIONS = ["road", "showreel", "projects", "graphics", "compare", "gear", "contact"] as const;
 
 /** Identifier of a home page section. */
 export type HomeSectionId = (typeof HOME_SECTIONS)[number];
