@@ -268,18 +268,3 @@ export const PROJECTS: readonly Project[] = [
     ],
   ),
 ];
-
-/**
- * Project with the given slug, if any.
- */
-export function findProject(slug: string): Project | undefined {
-  return PROJECTS.find((project) => project.slug === slug);
-}
-
-/**
- * Project shown after the given one, wrapping to the first.
- */
-export function nextProject(slug: string): Project | undefined {
-  const index = PROJECTS.findIndex((project) => project.slug === slug);
-  return index < 0 ? undefined : PROJECTS[(index + 1) % PROJECTS.length];
-}

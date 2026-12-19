@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { PROJECTS, findProject } from "@/lib/content/projects";
+import { getProject, getProjects } from "@/lib/content/source";
 import { ProjectContent } from "./ProjectContent";
 
 /**
  * One static page per project of the grid.
  */
-export function generateStaticParams(): { slug: string }[] {
-  return PROJECTS.map((project) => ({ slug: project.slug }));
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  return (await getProjects()).map((project) => ({ slug: project.slug }));
 }
 
 /**
@@ -17,8 +17,9 @@ export function generateStaticParams(): { slug: string }[] {
  */
 export async function generateMetadata({ params }: PageProps<"/projets/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const project = findProject(slug);
-  if (!project) return {};
+  const found = await getProject(slug);
+  if (!found) return {};
+  const { project } = found;
   return {
     title: `${project.title} — nomadshott`,
     description: project.summary,
