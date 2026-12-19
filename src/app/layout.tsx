@@ -6,7 +6,7 @@ const schibsted = localFont({
   src: "../fonts/schibsted-grotesk-variable.woff2",
   weight: "400 900",
   display: "swap",
-  variable: "--font-sans",
+  variable: "--font-schibsted",
 });
 
 export const metadata: Metadata = {
