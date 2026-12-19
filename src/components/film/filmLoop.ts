@@ -34,6 +34,8 @@ export interface FilmElements {
   readonly hint: HTMLElement;
   readonly endWord: HTMLElement;
   readonly iris: SVGSVGElement;
+  /** False when no « Sur la route » follows the film: the lens then never closes. */
+  readonly closesOnLens: boolean;
 }
 
 /** Snapshot of the loop exposed on `window.__film` in development, for the browser checks. */
@@ -60,7 +62,7 @@ declare global {
  */
 export function startFilmLoop(elements: FilmElements): () => void {
   const { section, stage, video, stills, shade, intro, menu, menuLinks, caption, hint } = elements;
-  const { endWord, iris } = elements;
+  const { endWord, iris, closesOnLens } = elements;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const portrait = matchMedia("(max-aspect-ratio: 1/1)");
   const timeline = createTimeline(filmData, FILM_LENGTH);
@@ -93,7 +95,9 @@ export function startFilmLoop(elements: FilmElements): () => void {
       },
       { signal },
     );
-    fetch(portrait.matches ? FILM_SOURCES.mobile : FILM_SOURCES.desktop, { signal })
+    fetch(portrait.matches ? FILM_SOURCES.mobile : FILM_SOURCES.desktop, {
+      signal,
+    })
       .then((response) => {
         if (!response.ok) throw new Error(`Film unavailable (${response.status}).`);
         return response.blob();
@@ -116,13 +120,16 @@ export function startFilmLoop(elements: FilmElements): () => void {
   }
 
   const showShutter = (scroll: number): void => {
-    const state = shutterState(scroll, { filmEnd: FILM_LENGTH, sceneEnd: SCENE_LENGTH });
+    const state = shutterState(scroll, {
+      filmEnd: FILM_LENGTH,
+      sceneEnd: SCENE_LENGTH,
+    });
     if (Math.abs(state.word - lastWord) > 1e-4) {
       lastWord = state.word;
       endWord.style.opacity = state.word.toFixed(3);
       endWord.style.filter = reduced || state.word >= 0.999 ? "none" : `blur(${((1 - state.word) * 14).toFixed(2)}px)`;
     }
-    const open = reduced ? 1 : state.open;
+    const open = reduced || !closesOnLens ? 1 : state.open;
     if (Math.abs(open - lastOpen) < 1e-4) return;
     lastOpen = open;
     drawIris(iris, open);
