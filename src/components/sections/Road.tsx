@@ -171,7 +171,7 @@ export function Road({ section, number, afterFilm }: RoadProps) {
               }}
               className="absolute inset-0"
             >
-              <MediaFrame photo={scene.photo} sizes="100vw" label={`Photo ${String(i + 1).padStart(2, "0")}`} />
+              <MediaFrame photo={scene.photo} sizes="100vw" />
             </div>
           </div>
         ))}
@@ -238,18 +238,18 @@ export function Road({ section, number, afterFilm }: RoadProps) {
               <p className="m-0 mt-3 translate-y-[10px] text-[clamp(17px,1.3vw,21px)] leading-[1.4] text-white/90 opacity-0 transition-[translate,opacity] duration-[800ms,600ms] group-data-[state=on]:translate-y-0 group-data-[state=on]:opacity-100 group-data-[state=on]:delay-[400ms] motion-reduce:transition-none">
                 {scene.line}
               </p>
-              <p className="m-0 mt-3 text-[13px] tabular-nums text-white/70 opacity-0 transition-opacity duration-500 group-data-[state=on]:opacity-100 group-data-[state=on]:delay-[500ms] motion-reduce:transition-none">
-                {scene.photo.settings
-                  ? [
-                      scene.photo.settings.place,
-                      scene.photo.settings.focal,
-                      scene.photo.settings.aperture,
-                      scene.photo.settings.shutter,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")
-                  : "Lieu · focale · ouverture · vitesse : lus dans la photo, à fournir"}
-              </p>
+              {scene.photo.settings && (
+                <p className="m-0 mt-3 text-[13px] tabular-nums text-white/70 opacity-0 transition-opacity duration-500 group-data-[state=on]:opacity-100 group-data-[state=on]:delay-[500ms] motion-reduce:transition-none">
+                  {[
+                    scene.photo.settings.place,
+                    scene.photo.settings.focal,
+                    scene.photo.settings.aperture,
+                    scene.photo.settings.shutter,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
             </div>
           ))}
         </div>
