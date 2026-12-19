@@ -23,6 +23,3 @@ export const SITE = {
   replyDelay: "48 h",
   email: "mppics64@gmail.com",
 } as const satisfies SiteIdentity;
-
-/** Public URL of the Instagram profile. */
-export const INSTAGRAM_URL = `https://www.instagram.com/${SITE.instagram}/`;
