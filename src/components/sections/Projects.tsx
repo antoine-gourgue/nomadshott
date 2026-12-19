@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { PROJECTS } from "@/lib/content/projects";
-import { sectionNumber } from "@/lib/content/sections";
-import { SectionLabel } from "./SectionLabel";
+import { SectionHeading } from "./SectionHeading";
 
 /** Column span and ratio of each card of the editorial grid, repeated every six projects. */
 const LAYOUT = [
@@ -28,13 +27,13 @@ function layoutAt(index: number): (typeof LAYOUT)[number] {
 export function Projects() {
   return (
     <section id="projets" aria-labelledby="projects-title" className="px-(--gutter) py-[clamp(96px,14vh,160px)]">
-      <SectionLabel number={sectionNumber("projects")} label="Projets" />
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <h2 id="projects-title" className="m-0 text-[clamp(40px,5.6vw,80px)] leading-none font-semibold tracking-[-0.03em]">
-          Projets
-        </h2>
-        <p className="m-0 max-w-[40ch] text-[19px] text-fg-muted">Photo et vidéo, chacun avec sa page : client, rôle, matériel.</p>
-      </div>
+      <SectionHeading
+        section="projects"
+        label="Projets"
+        title="Projets"
+        titleId="projects-title"
+        line="Photo et vidéo, chacun avec sa page : client, rôle, matériel."
+      />
 
       <ul className="m-0 mt-12 grid list-none grid-cols-1 gap-x-5 gap-y-10 p-0 md:grid-cols-12 md:gap-y-14">
         {PROJECTS.map((project, i) => (
