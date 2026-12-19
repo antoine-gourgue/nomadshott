@@ -15,13 +15,18 @@ import type { SiteIdentity } from "./site";
 export const CONTENT_TAG = "sanity";
 
 /**
+ * Lifetime of the cached content in development, which the publish webhook cannot reach:
+ * read again a second after each visit, and kept five minutes so the pages still prerender.
+ */
+const DEVELOPMENT_LIFE = { stale: 300, revalidate: 1, expire: 300 };
+
+/**
  * Tags the cached content and sets its lifetime: an hour once online, where the publish
- * webhook refreshes it, a few seconds in development, which the webhook cannot reach.
- * Called inside each cached read.
+ * webhook refreshes it, `DEVELOPMENT_LIFE` in development. Called inside each cached read.
  */
 function cacheContent(): void {
   cacheTag(CONTENT_TAG);
-  if (process.env.NODE_ENV === "development") cacheLife("seconds");
+  if (process.env.NODE_ENV === "development") cacheLife(DEVELOPMENT_LIFE);
   else cacheLife("hours");
 }
 
