@@ -3,25 +3,37 @@
 import { useEffect, useRef } from "react";
 import { Iris } from "@/components/film/Iris";
 import { MediaFrame } from "@/components/media/MediaFrame";
-import { ROAD_SCENES } from "@/lib/content/road";
-import { sectionNumber } from "@/lib/content/sections";
+import type { CSSProperties } from "react";
+import type { RoadSection } from "@/lib/content/home";
 import { clamp } from "@/lib/film/math";
 import { drawIris, reopening } from "@/lib/film/shutter";
 import { roadState, roadStateStill } from "@/lib/sections/road";
 import { SectionLabel } from "./SectionLabel";
 
-const COUNT = ROAD_SCENES.length;
+/** Props of {@link Road}. */
+export interface RoadProps {
+  readonly section: RoadSection;
+  /** Two-digit section number. */
+  readonly number: string;
+  /**
+   * True when the section comes right after the film: it then slides under the film's
+   * last screen and reopens the lens the film closed. Otherwise it is a plain section.
+   */
+  readonly afterFilm: boolean;
+}
 
 /**
  * « Sur la route »: four full-screen photos telling a shoot in order. Each scene rises
  * from the bottom while the previous one darkens, one big word per scene, the shooting
  * facts under it. Driven by the real scroll position on every frame while in view.
  *
- * The section slides under the last screen of the film, transparent, and pins when the
- * film unpins: the iris the film closed to black then reopens on the first photo, on its
- * own once launched (a direct cut when motion is reduced).
+ * Right after the film, the section slides under its last screen, transparent, and pins
+ * when the film unpins: the iris the film closed to black then reopens on the first
+ * photo, on its own once launched (a direct cut when motion is reduced).
  */
-export function Road() {
+export function Road({ section, number, afterFilm }: RoadProps) {
+  const scenes = section.scenes;
+  const count = scenes.length;
   const sectionRef = useRef<HTMLElement>(null);
   const sceneRefs = useRef<(HTMLDivElement | null)[]>([]);
   const photoRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -34,13 +46,13 @@ export function Road() {
   const irisRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
-    const section = sectionRef.current;
+    const root = sectionRef.current;
     const shade = shadeRef.current;
     const title = titleRef.current;
     const bars = barsRef.current;
     const texts = textsRef.current;
     const iris = irisRef.current;
-    if (!section || !shade || !title || !bars || !texts || !iris) return undefined;
+    if (!root || !shade || !title || !bars || !texts || !iris) return undefined;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frameId = 0;
     let last = Number.NaN;
@@ -49,11 +61,11 @@ export function Road() {
     let openedAt: number | null = null;
     let irisOpen = 1;
 
-    const rawProgress = (): number =>
-      (scrollY - section.offsetTop) / Math.max(1, section.offsetHeight - innerHeight);
+    const rawProgress = (): number => (scrollY - root.offsetTop) / Math.max(1, root.offsetHeight - innerHeight);
 
     const stepIris = (raw: number): void => {
       let open = 1;
+      if (!afterFilm) return;
       if (raw < 0) {
         armed = !reduced;
         openedAt = null;
@@ -77,14 +89,14 @@ export function Road() {
     const update = (): void => {
       const raw = rawProgress();
       stepIris(raw);
-      const progress = raw < 0 ? -1 : clamp(raw);
+      const progress = raw < 0 ? (afterFilm ? -1 : 0) : clamp(raw);
       if (Math.abs(progress - last) < 1e-5) return;
       last = progress;
       if (progress < 0) {
         hide();
         return;
       }
-      const state = reduced ? roadStateStill(progress, COUNT) : roadState(progress, COUNT);
+      const state = reduced ? roadStateStill(progress, count) : roadState(progress, count);
       state.scenes.forEach((scene, i) => {
         const node = sceneRefs.current[i];
         const photo = photoRefs.current[i];
@@ -126,26 +138,27 @@ export function Road() {
       },
       { rootMargin: "50% 0px" },
     );
-    observer.observe(section);
-    armed = !reduced && rawProgress() < 0;
+    observer.observe(root);
+    armed = afterFilm && !reduced && rawProgress() < 0;
     update();
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frameId);
     };
-  }, []);
+  }, [afterFilm, count]);
 
   return (
     <section
       ref={sectionRef}
-      id="sur-la-route"
-      aria-labelledby="road-title"
-      className="relative z-[2] -mt-[100svh] h-[520vh] max-md:h-[460vh]"
+      id={section.anchor}
+      aria-labelledby={`${section.key}-title`}
+      className={`relative h-[calc(var(--scenes)*130vh)] max-md:h-[calc(var(--scenes)*115vh)] ${afterFilm ? "z-[2] -mt-[100svh]" : ""}`}
+      style={{ "--scenes": count } as CSSProperties}
     >
       <div className="pointer-events-none sticky top-0 h-svh overflow-hidden">
-        {ROAD_SCENES.map((scene, i) => (
+        {scenes.map((scene, i) => (
           <div
-            key={scene.word}
+            key={`${scene.word}-${i}`}
             ref={(node) => {
               sceneRefs.current[i] = node;
             }}
@@ -169,12 +182,18 @@ export function Road() {
           className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgb(0_0_0/0.5)_0,transparent_20%,transparent_50%,rgb(0_0_0/0.58)_76%,rgb(0_0_0/0.9)_100%)] opacity-0"
         />
 
-        <div ref={titleRef} className="absolute top-[clamp(84px,12vh,130px)] right-(--gutter) text-right opacity-0 max-md:top-[72px]">
+        <div
+          ref={titleRef}
+          className="absolute top-[clamp(84px,12vh,130px)] right-(--gutter) text-right opacity-0 max-md:top-[72px]"
+        >
           <div className="flex justify-end">
-            <SectionLabel number={sectionNumber("road")} label="Sur la route" />
+            <SectionLabel number={number} label={section.texts.label} />
           </div>
-          <h2 id="road-title" className="mt-3 mb-0 text-[clamp(17px,1.4vw,21px)] font-medium tracking-[-0.01em]">
-            Un tournage, du départ à la livraison.
+          <h2
+            id={`${section.key}-title`}
+            className="mt-3 mb-0 text-[clamp(17px,1.4vw,21px)] font-medium tracking-[-0.01em]"
+          >
+            {section.texts.title}
           </h2>
         </div>
 
@@ -183,8 +202,8 @@ export function Road() {
           aria-hidden="true"
           className="absolute right-(--gutter) bottom-[clamp(52px,9.6vh,108px)] m-0 flex list-none gap-2 p-0 opacity-0 max-md:top-[132px] max-md:bottom-auto"
         >
-          {ROAD_SCENES.map((scene, i) => (
-            <li key={scene.word} className="relative h-[2px] w-9 overflow-hidden bg-white/25">
+          {scenes.map((scene, i) => (
+            <li key={`${scene.word}-${i}`} className="relative h-[2px] w-9 overflow-hidden bg-white/25">
               <span
                 ref={(node) => {
                   barRefs.current[i] = node;
@@ -199,9 +218,9 @@ export function Road() {
           ref={textsRef}
           className="absolute right-(--gutter) bottom-[clamp(44px,9vh,100px)] left-(--gutter) h-[clamp(200px,28vh,270px)] opacity-0 max-md:bottom-[7vh]"
         >
-          {ROAD_SCENES.map((scene, i) => (
+          {scenes.map((scene, i) => (
             <div
-              key={scene.word}
+              key={`${scene.word}-${i}`}
               ref={(node) => {
                 textRefs.current[i] = node;
               }}
@@ -209,7 +228,7 @@ export function Road() {
               className="group absolute bottom-0 left-0 max-w-[620px]"
             >
               <p className="m-0 text-[12px] font-semibold tabular-nums text-white/70 opacity-0 transition-opacity duration-500 group-data-[state=on]:opacity-100 group-data-[state=on]:delay-[400ms] motion-reduce:transition-none">
-                {String(i + 1).padStart(2, "0")} / {String(COUNT).padStart(2, "0")}
+                {String(i + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
               </p>
               <p className="m-0 mt-[calc(8px-0.14em)] overflow-hidden py-[0.14em] pb-[0.2em] text-[clamp(48px,7vw,120px)] leading-none font-semibold tracking-[-0.035em]">
                 <span className="block translate-y-[150%] opacity-0 transition-[translate,opacity] duration-[900ms,450ms] ease-[cubic-bezier(0.2,0.7,0.1,1)] group-data-[state=on]:translate-y-0 group-data-[state=on]:opacity-100 group-data-[state=on]:delay-[280ms] group-data-[state=past]:translate-y-[-150%] group-data-[state=past]:duration-[600ms,300ms] motion-reduce:transition-none">
