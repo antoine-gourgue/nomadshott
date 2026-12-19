@@ -7,7 +7,21 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--gutter);
+  border-bottom: 1px solid transparent;
   animation: appear 0.8s ease 1.3s backwards;
+  transition:
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.header[data-solid] {
+  background: #000;
+  border-bottom-color: var(--line);
+}
+
+.header[data-hidden] {
+  transform: translateY(-100%);
 }
 
 .logo {
@@ -43,5 +57,6 @@
 @media (prefers-reduced-motion: reduce) {
   .header {
     animation: none;
+    transition: none;
   }
 }
