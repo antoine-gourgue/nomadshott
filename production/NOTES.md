@@ -260,3 +260,21 @@ réincrustation des vraies captures sur les écrans dans la vidéo (suivi des 4 
 - Écartées : les photos de rugby (US Dax) qui portent le filigrane « @mypic_s », dont l'auteur est à confirmer.
 - Toujours à fournir : Graphisme (aucun travail graphique sur le site actuel), Avant / après (photo brute et
   retouchée), réglages de prise de vue (EXIF retirés par l'hébergeur du site actuel).
+
+## Back-office Sanity — 2026-12-19
+
+- Studio sur `/studio` (Sanity 7, en français) : page d'accueil (sections à ajouter, supprimer, réordonner : Vidéo,
+  Galerie, Texte, Projets, Sur la route, Graphisme, Avant / après, Prestations, Méthode, Clients et avis, Instagram,
+  Matériel, Questions, Appel au contact), projets, réglages (e-mail, Instagram, ville, délai de réponse).
+- Vidéos : liens Vimeo ou YouTube, lecteur chargé seulement au clic (choix du 2026-12-19).
+- Sans `NEXT_PUBLIC_SANITY_PROJECT_ID`, le site garde le contenu écrit dans le code.
+- Mise en route :
+  1. Créer le projet sur sanity.io/manage (offre gratuite), noter son identifiant.
+  2. `.env.local` : `NEXT_PUBLIC_SANITY_PROJECT_ID=<id>` (et `NEXT_PUBLIC_SANITY_DATASET=production`).
+  3. sanity.io/manage > API > CORS origins : ajouter `http://localhost:3000` (avec « Allow credentials »), puis
+     l'adresse du site en ligne.
+  4. `npx sanity login`, puis `npm run cms:import` (`-- --dry` pour un aperçu) : copie le contenu et les 42 photos.
+  5. En ligne : webhook sanity.io/manage > API > Webhooks vers `https://<site>/api/revalidate`, déclenché à la
+     création, la mise à jour et la suppression, avec un secret recopié dans `SANITY_REVALIDATE_SECRET`.
+  6. Inviter le client comme « Editor » dans le projet Sanity.
+- Graphisme et Avant / après sont importés sans image : le studio les signale jusqu'à ce qu'il en ajoute.
