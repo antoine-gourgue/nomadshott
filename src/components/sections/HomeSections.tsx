@@ -4,6 +4,7 @@ import { Clients } from "./Clients";
 import { Compare } from "./Compare";
 import { ContactCall } from "./ContactCall";
 import { Faq } from "./Faq";
+import { Gallery } from "./Gallery";
 import { Gear } from "./Gear";
 import { Graphics } from "./Graphics";
 import { Instagram } from "./Instagram";
@@ -11,7 +12,8 @@ import { Method } from "./Method";
 import { Projects } from "./Projects";
 import { Road } from "./Road";
 import { Services } from "./Services";
-import { Showreel } from "./Showreel";
+import { TextBlock } from "./TextBlock";
+import { VideoFeature } from "./VideoFeature";
 
 /** Props of {@link HomeSections}. */
 export interface HomeSectionsProps {
@@ -29,8 +31,12 @@ export function HomeSections({ sections }: HomeSectionsProps) {
     switch (section.kind) {
       case "road":
         return <Road key={section.key} section={section} number={number} afterFilm={afterFilm && index === 0} />;
-      case "showreel":
-        return <Showreel key={section.key} section={section} number={number} />;
+      case "video":
+        return <VideoFeature key={section.key} section={section} number={number} />;
+      case "gallery":
+        return <Gallery key={section.key} section={section} number={number} />;
+      case "text":
+        return <TextBlock key={section.key} section={section} number={number} />;
       case "projects":
         return <Projects key={section.key} section={section} number={number} />;
       case "graphics":

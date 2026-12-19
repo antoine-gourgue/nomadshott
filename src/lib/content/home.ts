@@ -44,9 +44,19 @@ export interface RoadSection extends SectionBase<"road"> {
   readonly scenes: readonly RoadScene[];
 }
 
-/** Showreel played on click. */
-export interface ShowreelSection extends SectionBase<"showreel"> {
+/** A video played on click: the showreel, a clip, a film. */
+export interface VideoSection extends SectionBase<"video"> {
   readonly video: Video;
+}
+
+/** A free series of photos. */
+export interface GallerySection extends SectionBase<"gallery"> {
+  readonly photos: readonly Photo[];
+}
+
+/** Free text: a title and a few paragraphs. */
+export interface TextSection extends SectionBase<"text"> {
+  readonly paragraphs: readonly string[];
 }
 
 /** Editorial grid of projects, each with its page. */
@@ -108,7 +118,9 @@ export interface ContactSection extends SectionBase<"contact"> {
 /** One section of the home page after the film. */
 export type HomeSection =
   | RoadSection
-  | ShowreelSection
+  | VideoSection
+  | GallerySection
+  | TextSection
   | ProjectsSection
   | GraphicsSection
   | CompareSection
@@ -150,7 +162,7 @@ export const LOCAL_HOME: readonly HomeSection[] = [
     scenes: ROAD_SCENES,
   },
   {
-    kind: "showreel",
+    kind: "video",
     key: "showreel",
     anchor: "showreel",
     texts: {
@@ -159,7 +171,7 @@ export const LOCAL_HOME: readonly HomeSection[] = [
       line: "Tournages récents, en une bande. Lecture au clic, avec le son.",
     },
     video: {
-      src: null,
+      url: null,
       poster: null,
       brief: "Bande démo de 60 à 90 secondes, tournages récents, avec le son.",
     },
