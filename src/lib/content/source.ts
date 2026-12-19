@@ -10,6 +10,7 @@ import { PROJECTS } from "./projects";
 import type { Project } from "./projects";
 import { SITE } from "./site";
 import type { SiteIdentity } from "./site";
+import { visibleProject, visibleSections } from "./visible";
 
 /** Cache tag of everything read from the back office, refreshed when the studio publishes. */
 export const CONTENT_TAG = "sanity";
@@ -65,19 +66,18 @@ export async function getSiteIdentity(): Promise<SiteIdentity> {
 }
 
 /**
- * Sections of the home page after the film: the back office's once its home page exists,
- * the ones written in the code before.
+ * Sections of the home page after the film, without what is still missing: the back
+ * office's once its home page exists, the ones written in the code before.
  */
 export async function getHomeSections(): Promise<readonly HomeSection[]> {
-  if (!sanityConfigured) return LOCAL_HOME;
-  return (await fetchHome()) ?? LOCAL_HOME;
+  if (!sanityConfigured) return visibleSections(LOCAL_HOME);
+  return visibleSections((await fetchHome()) ?? LOCAL_HOME);
 }
 
 /** Every project with a page, in the order of the home grid. */
 export async function getProjects(): Promise<readonly Project[]> {
-  if (!sanityConfigured) return PROJECTS;
-  const projects = await fetchProjects();
-  return projects.length > 0 ? projects : PROJECTS;
+  const projects = sanityConfigured ? await fetchProjects() : [];
+  return (projects.length > 0 ? projects : PROJECTS).map(visibleProject);
 }
 
 /** The project at `slug`, and the one shown after it (wrapping to the first). */
