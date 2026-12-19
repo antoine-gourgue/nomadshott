@@ -1,6 +1,8 @@
 import { frFRLocale } from "@sanity/locale-fr-fr";
 import { defineConfig } from "sanity";
+import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
+import { locations } from "./src/sanity/locations";
 import { dataset, projectId } from "./src/sanity/env";
 import { SINGLETONS, schemaTypes } from "./src/sanity/schemas";
 import { structure } from "./src/sanity/structure";
@@ -14,7 +16,15 @@ export default defineConfig({
   basePath: "/studio",
   projectId,
   dataset,
-  plugins: [structureTool({ structure }), frFRLocale()],
+  plugins: [
+    structureTool({ structure }),
+    presentationTool({
+      title: "Aperçu",
+      previewUrl: { initial: "/", previewMode: { enable: "/api/draft-mode/enable" } },
+      resolve: { locations },
+    }),
+    frFRLocale(),
+  ],
   schema: {
     types: schemaTypes,
     templates: (templates) => templates.filter(({ schemaType }) => !singletons.includes(schemaType)),
