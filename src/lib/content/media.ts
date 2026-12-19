@@ -15,6 +15,8 @@ export interface Photo {
   readonly width: number;
   readonly height: number;
   readonly settings?: PhotoSettings;
+  /** Point to keep in frame when the photo is cropped to its box (`object-position`). */
+  readonly focus?: string;
 }
 
 /** One of the client's videos, hosted on Vimeo or YouTube and played on click. */
