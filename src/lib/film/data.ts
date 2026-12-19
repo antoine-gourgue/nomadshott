@@ -3,8 +3,7 @@ import raw from "./film-data.json";
 /**
  * Edited film metadata produced by the production tools.
  * `speedMap[i]` is the share of the scroll reached at frame `i` (0 → 1, non-decreasing),
- * `starts` and `ends` are the start and end times, in seconds, of each step between two keyframes
- * (one or two edited shots each), so that step `i` runs from keyframe K`i` to K`i+1`.
+ * `starts` and `ends` are the start and end times of each shot, in seconds.
  */
 export interface FilmData {
   readonly fps: number;
