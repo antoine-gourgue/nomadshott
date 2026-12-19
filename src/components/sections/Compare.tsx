@@ -47,9 +47,9 @@ export function Compare({ section, number }: CompareProps) {
           } as CSSProperties
         }
       >
-        <MediaFrame photo={after} sizes="100vw" label="Après" />
+        <MediaFrame photo={after} sizes="100vw" />
         <div className="absolute inset-0 [clip-path:inset(0_calc(100%-var(--split))_0_0)]">
-          <MediaFrame photo={before} sizes="100vw" label="Avant" />
+          <MediaFrame photo={before} sizes="100vw" />
         </div>
         <div
           aria-hidden="true"

@@ -39,7 +39,6 @@ export function Graphics({ section, number }: GraphicsProps) {
               <MediaFrame
                 photo={work.image}
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                label={`${work.kind} ${String(i + 1).padStart(2, "0")}`}
               />
             </div>
             <div className="mt-3 flex items-baseline justify-between gap-6">

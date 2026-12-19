@@ -10,7 +10,7 @@ export interface PhotoSettings {
 export interface Photo {
   readonly src: string | null;
   readonly alt: string;
-  /** What the photo should show, written in its frame while it is missing. */
+  /** What the photo should show: a note for whoever provides it, never shown to visitors. */
   readonly brief: string;
   readonly width: number;
   readonly height: number;
@@ -25,7 +25,7 @@ export interface Video {
   readonly url: string | null;
   /** Image shown before playing; a plain frame when null. */
   readonly poster: Photo | null;
-  /** What the video should show, written in its frame while it is missing. */
+  /** What the video should show: a note for whoever provides it, never shown to visitors. */
   readonly brief: string;
 }
 

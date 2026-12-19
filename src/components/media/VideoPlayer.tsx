@@ -12,30 +12,16 @@ export interface VideoPlayerProps {
   readonly title: string;
 }
 
-const NOTE = "m-0 text-[11px] font-bold tracking-[0.14em] text-fg-muted uppercase";
-
 /**
  * Vimeo or YouTube video in a 16:9 frame. Nothing is requested from the host until the
  * visitor clicks: before that, the poster (or a plain frame) and a play button; after,
- * the player, with sound and controls. A missing or unknown link shows a frame that
- * says so.
+ * the player, with sound and controls. Nothing without a link it can read.
  */
 export function VideoPlayer({ video, title }: VideoPlayerProps) {
   const [playing, setPlaying] = useState(false);
   const embed = video.url ? videoEmbed(video.url) : null;
 
-  if (!embed) {
-    return (
-      <div className="relative aspect-video w-full overflow-hidden bg-black">
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 border border-line bg-[#0b0b0c] p-6 text-center">
-          <p className={NOTE}>{video.url ? "Lien vidéo non reconnu" : "Vidéo à fournir"}</p>
-          <p className="m-0 max-w-[40ch] text-[14px] leading-snug text-fg-muted">
-            {video.url ? "Collez le lien d'une vidéo Vimeo ou YouTube." : video.brief}
-          </p>
-        </div>
-      </div>
-    );
-  }
+  if (!embed) return null;
 
   return (
     <div className="relative aspect-video w-full overflow-hidden bg-black">

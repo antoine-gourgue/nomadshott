@@ -24,7 +24,6 @@ export function PhotoGallery({ photos, id }: PhotoGalleryProps) {
           <MediaFrame
             photo={photo}
             sizes={photo.width >= photo.height ? "100vw" : "(min-width: 768px) 50vw, 100vw"}
-            label={`Image ${String(i + 1).padStart(2, "0")}`}
           />
         </li>
       ))}

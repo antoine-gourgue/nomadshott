@@ -33,7 +33,6 @@ export function Instagram({ section, number }: InstagramProps) {
             <MediaFrame
               photo={post}
               sizes="(min-width: 768px) 33vw, 33vw"
-              label={`Post ${String(i + 1).padStart(2, "0")}`}
               imageClassName="transition-[scale] duration-700 hover:scale-[1.03]"
             />
           </li>
