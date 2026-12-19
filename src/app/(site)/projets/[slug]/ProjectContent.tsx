@@ -4,28 +4,28 @@ import { PhotoGallery } from "@/components/media/PhotoGallery";
 import { VideoPlayer } from "@/components/media/VideoPlayer";
 import { getProject } from "@/lib/content/source";
 
-const MISSING = "à fournir";
-
 /** Props of {@link ProjectContent}. */
 export interface ProjectContentProps {
   readonly params: PageProps<"/projets/[slug]">["params"];
 }
 
 /**
- * Body of a project page: title, facts, film or full-width gallery, gear used and the
- * next project. Reads the route params, so it renders inside the page's Suspense boundary.
+ * Body of a project page: title, the facts that are known, film, gallery, gear used and
+ * the next project. Reads the route params, so it renders inside the page's Suspense boundary.
  */
 export async function ProjectContent({ params }: ProjectContentProps) {
   const { slug } = await params;
   const found = await getProject(slug);
   if (!found) notFound();
   const { project, next } = found;
-  const facts = [
-    ["Métier", project.craft],
-    ["Client", project.client ?? MISSING],
-    ["Année", project.year ?? MISSING],
-    ["Rôle", project.role ?? MISSING],
-  ] as const;
+  const facts = (
+    [
+      ["Métier", project.craft],
+      ["Client", project.client],
+      ["Année", project.year],
+      ["Rôle", project.role],
+    ] satisfies (readonly [string, string | null])[]
+  ).filter((fact): fact is [string, string] => fact[1] !== null);
 
   return (
     <>
@@ -48,9 +48,9 @@ export async function ProjectContent({ params }: ProjectContentProps) {
           </div>
         ))}
       </dl>
-      <p className="mt-6 mb-0 text-[15px] text-fg-muted">
-        Tourné avec {project.gear.length > 0 ? project.gear.join(", ") : MISSING}.
-      </p>
+      {project.gear.length > 0 && (
+        <p className="mt-6 mb-0 text-[15px] text-fg-muted">Tourné avec {project.gear.join(", ")}.</p>
+      )}
 
       {project.video && (
         <div className="mt-14">
@@ -58,9 +58,11 @@ export async function ProjectContent({ params }: ProjectContentProps) {
         </div>
       )}
 
-      <div className="mt-5">
-        <PhotoGallery photos={project.gallery} id={project.slug} />
-      </div>
+      {project.gallery.length > 0 && (
+        <div className="mt-5">
+          <PhotoGallery photos={project.gallery} id={project.slug} />
+        </div>
+      )}
 
       {next && (
         <Link
