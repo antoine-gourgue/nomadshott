@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { MediaFrame } from "@/components/media/MediaFrame";
+import { hasPhoto } from "@/lib/content/visible";
 import type { ProjectsSection } from "@/lib/content/home";
 import { SectionHeading } from "./SectionHeading";
 
@@ -29,7 +30,8 @@ export interface ProjectsProps {
 
 /**
  * Editorial grid of the projects, each labelled with its craft and linking to its page.
- * Photos in black and white at rest, in colour on hover.
+ * Covers in black and white at rest, in colour on hover; a project without one is a full-width
+ * row with its title.
  */
 export function Projects({ section, number }: ProjectsProps) {
   return (
@@ -48,17 +50,18 @@ export function Projects({ section, number }: ProjectsProps) {
 
       <ul className="m-0 mt-12 grid list-none grid-cols-1 gap-x-5 gap-y-10 p-0 md:grid-cols-12 md:gap-y-14">
         {section.projects.map((project, i) => (
-          <li key={project.slug} className={layoutAt(i).span}>
+          <li key={project.slug} className={hasPhoto(project.cover) ? layoutAt(i).span : "md:col-span-12"}>
             <Link href={`/projets/${project.slug}`} className="group block">
-              <div className={`relative w-full overflow-hidden ${layoutAt(i).ratio}`}>
-                <MediaFrame
-                  photo={project.cover}
-                  sizes="(min-width: 768px) 58vw, 100vw"
-                  label={`Couverture ${String(i + 1).padStart(2, "0")}`}
-                  imageClassName="grayscale transition-[filter,scale] duration-700 group-hover:scale-[1.02] group-hover:grayscale-0"
-                />
-              </div>
-              <div className="mt-4 flex items-baseline justify-between gap-6 border-t border-line pt-4">
+              {hasPhoto(project.cover) && (
+                <div className={`relative mb-4 w-full overflow-hidden ${layoutAt(i).ratio}`}>
+                  <MediaFrame
+                    photo={project.cover}
+                    sizes="(min-width: 768px) 58vw, 100vw"
+                    imageClassName="grayscale transition-[filter,scale] duration-700 group-hover:scale-[1.02] group-hover:grayscale-0"
+                  />
+                </div>
+              )}
+              <div className="flex items-baseline justify-between gap-6 border-t border-line pt-4">
                 <h3 className="m-0 text-[clamp(20px,1.8vw,26px)] font-semibold tracking-[-0.015em] underline-offset-4 group-hover:underline">
                   {project.title}
                 </h3>
