@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { INSTAGRAM_URL, SITE } from "@/lib/content/site";
+import { getSiteIdentity } from "@/lib/content/source";
 
 export const metadata: Metadata = {
   title: "Contact — nomadshott",
@@ -18,7 +18,8 @@ const LINK =
  * posts to `CONTACT_ENDPOINT` when it is set at build time, and opens the visitor's mail
  * app otherwise.
  */
-export default function ContactPage() {
+export default async function ContactPage() {
+  const site = await getSiteIdentity();
   return (
     <>
       <Header />
@@ -35,7 +36,7 @@ export default function ContactPage() {
           <div className="flex flex-col gap-8 text-[17px] text-fg-muted">
             <p className="m-0 max-w-[34ch]">
               Photo, vidéo ou graphisme : quelques lignes suffisent. Réponse
-              sous {SITE.replyDelay}, avec une proposition et un devis.
+              sous {site.replyDelay}, avec une proposition et un devis.
             </p>
             <dl className="m-0 grid gap-5">
               <div>
@@ -43,8 +44,8 @@ export default function ContactPage() {
                   E-mail
                 </dt>
                 <dd className="m-0 mt-1">
-                  <a href={`mailto:${SITE.email}`} className={LINK}>
-                    {SITE.email}
+                  <a href={`mailto:${site.email}`} className={LINK}>
+                    {site.email}
                   </a>
                 </dd>
               </div>
@@ -54,12 +55,12 @@ export default function ContactPage() {
                 </dt>
                 <dd className="m-0 mt-1">
                   <a
-                    href={INSTAGRAM_URL}
+                    href={`https://www.instagram.com/${site.instagram}/`}
                     className={LINK}
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    @{SITE.instagram}
+                    @{site.instagram}
                   </a>
                 </dd>
               </div>
@@ -68,14 +69,14 @@ export default function ContactPage() {
                   Basé à
                 </dt>
                 <dd className="m-0 mt-1 text-fg">
-                  {SITE.city}, déplacements partout
+                  {site.city}, déplacements partout
                 </dd>
               </div>
             </dl>
           </div>
           <ContactForm
-            email={SITE.email}
-            replyDelay={SITE.replyDelay}
+            email={site.email}
+            replyDelay={site.replyDelay}
             endpoint={process.env.CONTACT_ENDPOINT}
           />
         </div>
