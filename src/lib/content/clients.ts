@@ -11,6 +11,3 @@ export const CLIENTS: readonly string[] = [];
 
 /** Real reviews, text only, never with a face (none until the client provides them). */
 export const REVIEWS: readonly Review[] = [];
-
-/** Number of review slots shown while no review exists. */
-export const REVIEW_SLOTS = 3;

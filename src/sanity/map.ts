@@ -170,9 +170,6 @@ const ANCHORS: Readonly<Record<string, string>> = {
   contactSection: "contact",
 };
 
-/** Review slots shown while a clients section has no review. */
-const REVIEW_SLOTS = 3;
-
 /**
  * Home sections of the site from the studio's list, in its order. Unknown types are left
  * out; two sections with the same anchor get a number after it.
@@ -270,7 +267,6 @@ function toSection(raw: RawSection, base: Base, site: SiteIdentity): HomeSection
           author: text(review.author),
           project: text(review.project),
         })),
-        reviewSlots: REVIEW_SLOTS,
       };
     case "instagramSection":
       return {

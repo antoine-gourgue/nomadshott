@@ -1,5 +1,5 @@
 import { FILM_CHAPTERS } from "./chapters";
-import { CLIENTS, REVIEWS, REVIEW_SLOTS } from "./clients";
+import { CLIENTS, REVIEWS } from "./clients";
 import type { Review } from "./clients";
 import { COMPARISON } from "./compare";
 import type { Comparison } from "./compare";
@@ -88,8 +88,6 @@ export interface MethodSection extends SectionBase<"method"> {
 export interface ClientsSection extends SectionBase<"clients"> {
   readonly clients: readonly string[];
   readonly reviews: readonly Review[];
-  /** Review slots shown while no review exists. */
-  readonly reviewSlots: number;
 }
 
 /** Instagram mosaic. */
@@ -242,7 +240,6 @@ export const LOCAL_HOME: readonly HomeSection[] = [
     },
     clients: CLIENTS,
     reviews: REVIEWS,
-    reviewSlots: REVIEW_SLOTS,
   },
   {
     kind: "instagram",
