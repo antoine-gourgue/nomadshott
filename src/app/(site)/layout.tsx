@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Suspense } from "react";
+import { PreviewTools } from "@/components/preview/PreviewTools";
 import "./globals.css";
 
 const schibsted = localFont({
@@ -22,12 +24,17 @@ export const viewport: Viewport = {
 };
 
 /**
- * Root layout shared by every route.
+ * Root layout shared by every route, with the preview tools while the studio previews.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="fr" className={schibsted.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Suspense fallback={null}>
+          <PreviewTools />
+        </Suspense>
+      </body>
     </html>
   );
 }
