@@ -36,6 +36,7 @@ export function MediaFrame({ photo, sizes, label, preload = false, imageClassNam
       sizes={sizes}
       preload={preload}
       className={`object-cover ${imageClassName}`}
+      style={photo.focus ? { objectPosition: photo.focus } : undefined}
     />
   );
 }
