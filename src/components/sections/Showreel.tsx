@@ -1,9 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { sectionNumber } from "@/lib/content/sections";
 import { SHOWREEL } from "@/lib/content/showreel";
-import { SectionLabel } from "./SectionLabel";
+import { SectionHeading } from "./SectionHeading";
 
 /**
  * Showreel in a full-width 16:9 frame. Plays only on click, with sound and controls;
@@ -24,13 +23,13 @@ export function Showreel() {
 
   return (
     <section id="showreel" aria-labelledby="showreel-title" className="px-(--gutter) py-[clamp(96px,14vh,160px)]">
-      <SectionLabel number={sectionNumber("showreel")} label="Showreel" />
-      <div className="mt-6 flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-        <h2 id="showreel-title" className="m-0 text-[clamp(40px,5.6vw,80px)] leading-none font-semibold tracking-[-0.03em]">
-          Showreel
-        </h2>
-        <p className="m-0 max-w-[40ch] text-[19px] text-fg-muted">Tournages récents, en une bande. Lecture au clic, avec le son.</p>
-      </div>
+      <SectionHeading
+        section="showreel"
+        label="Showreel"
+        title="Showreel"
+        titleId="showreel-title"
+        line="Tournages récents, en une bande. Lecture au clic, avec le son."
+      />
 
       <div className="relative mt-12 aspect-video w-full overflow-hidden bg-black">
         {src === null ? (
