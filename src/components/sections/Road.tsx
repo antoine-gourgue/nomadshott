@@ -239,8 +239,15 @@ export function Road({ section, number, afterFilm }: RoadProps) {
                 {scene.line}
               </p>
               <p className="m-0 mt-3 text-[13px] tabular-nums text-white/70 opacity-0 transition-opacity duration-500 group-data-[state=on]:opacity-100 group-data-[state=on]:delay-[500ms] motion-reduce:transition-none">
-                {"settings" in scene.photo
-                  ? `${scene.photo.settings.place} · ${scene.photo.settings.focal} · ${scene.photo.settings.aperture} · ${scene.photo.settings.shutter}`
+                {scene.photo.settings
+                  ? [
+                      scene.photo.settings.place,
+                      scene.photo.settings.focal,
+                      scene.photo.settings.aperture,
+                      scene.photo.settings.shutter,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
                   : "Lieu · focale · ouverture · vitesse : lus dans la photo, à fournir"}
               </p>
             </div>
