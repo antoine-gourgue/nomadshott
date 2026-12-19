@@ -1,4 +1,4 @@
-import { missingPhoto } from "./media";
+import { clientPhoto } from "./media";
 import type { Photo } from "./media";
 
 /** One full-screen scene of « Sur la route ». */
@@ -9,26 +9,46 @@ export interface RoadScene {
   readonly photo: Photo;
 }
 
-/** A shoot told in order, from the bag to the delivery (sentences to confirm with the client). */
+/** A shoot told in order, from the bag to the delivery, on his own photos (sentences to confirm with the client). */
 export const ROAD_SCENES = [
   {
     word: "Partir",
     line: "Le sac est prêt la veille : deux boîtiers, quatre optiques, le stabilisateur.",
-    photo: missingPhoto("Le départ : route, gare ou van, le matériel à portée de main.", 16, 9),
+    photo: clientPhoto(
+      "route/partir",
+      "Les Bardenas sous un ciel de nuages, une crête de terre striée au premier plan.",
+      2140,
+      1248,
+    ),
   },
   {
     word: "Repérer",
     line: "Le lieu se marche avant de tourner : la lumière, les axes, le son.",
-    photo: missingPhoto("Un lieu repéré, la lumière du moment, sans personne au premier plan.", 16, 9),
+    photo: clientPhoto(
+      "route/reperer",
+      "Le rocher de la Vierge et la côte de Biarritz au coucher du soleil.",
+      2400,
+      1600,
+    ),
   },
   {
     word: "Tourner",
     line: "Photo et vidéo dans la même journée, sur le même lieu.",
-    photo: missingPhoto("Une image du tournage lui-même, prise par lui.", 16, 9),
+    photo: clientPhoto(
+      "route/tourner",
+      "Un surfeur sous une vague géante qui déferle, l'écume au sommet.",
+      2400,
+      1351,
+    ),
   },
   {
     word: "Livrer",
     line: "Tri, retouche, étalonnage, puis un export pour chaque diffusion.",
-    photo: missingPhoto("La photo finale d'un projet livré, sa plus forte.", 16, 9),
+    photo: clientPhoto(
+      "route/livrer",
+      "Course hippique : le peloton de chevaux et de jockeys dans le virage.",
+      2400,
+      1276,
+    ),
   },
 ] as const satisfies readonly RoadScene[];
