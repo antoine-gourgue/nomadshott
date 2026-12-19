@@ -242,3 +242,8 @@ réincrustation des vraies captures sur les écrans dans la vidéo (suivi des 4 
   10 mm, e-mail public, mentions légales.
 - En attente de ses médias (originaux HD, aucune image générée) : 4 photos « Sur la route » avec leurs EXIF, le
   showreel, 6 à 9 projets (photos ou vidéo, client, année, rôle) ; les 4 chiffres de la transition de fin.
+- 2026-12-19, plan de l'accueil élargi (choix du client) : Sur la route, Showreel, Projets (+ /projets/[slug]),
+  Graphisme, Avant / après, Prestations, Méthode, Clients & avis, Instagram, Matériel, FAQ, Contact (PR #6 à #9).
+- Brouillons à confirmer : offres, livrables et délais des prestations (7 j, 2-3 sem., 72 h, 2 sem.), les 4 étapes de la
+  méthode, les 6 réponses de la FAQ (déplacements, droits, formats, acompte 30 %, retouches), les phrases des scènes.
+- Jamais inventés : clients, avis, chiffres clés ; leurs emplacements restent « à fournir ».
