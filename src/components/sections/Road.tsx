@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Iris } from "@/components/film/Iris";
 import { MediaFrame } from "@/components/media/MediaFrame";
 import { ROAD_SCENES } from "@/lib/content/road";
 import { sectionNumber } from "@/lib/content/sections";
 import { clamp } from "@/lib/film/math";
+import { drawIris, reopening } from "@/lib/film/shutter";
 import { roadState, roadStateStill } from "@/lib/sections/road";
 import { SectionLabel } from "./SectionLabel";
 
@@ -14,6 +16,10 @@ const COUNT = ROAD_SCENES.length;
  * « Sur la route »: four full-screen photos telling a shoot in order. Each scene rises
  * from the bottom while the previous one darkens, one big word per scene, the shooting
  * facts under it. Driven by the real scroll position on every frame while in view.
+ *
+ * The section slides under the last screen of the film, transparent, and pins when the
+ * film unpins: the iris the film closed to black then reopens on the first photo, on its
+ * own once launched (a direct cut when motion is reduced).
  */
 export function Road() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -25,6 +31,7 @@ export function Road() {
   const titleRef = useRef<HTMLDivElement>(null);
   const barsRef = useRef<HTMLOListElement>(null);
   const textsRef = useRef<HTMLDivElement>(null);
+  const irisRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -32,16 +39,51 @@ export function Road() {
     const title = titleRef.current;
     const bars = barsRef.current;
     const texts = textsRef.current;
-    if (!section || !shade || !title || !bars || !texts) return undefined;
+    const iris = irisRef.current;
+    if (!section || !shade || !title || !bars || !texts || !iris) return undefined;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let frameId = 0;
     let last = Number.NaN;
     let active = -2;
+    let armed = false;
+    let openedAt: number | null = null;
+    let irisOpen = 1;
+
+    const rawProgress = (): number =>
+      (scrollY - section.offsetTop) / Math.max(1, section.offsetHeight - innerHeight);
+
+    const stepIris = (raw: number): void => {
+      let open = 1;
+      if (raw < 0) {
+        armed = !reduced;
+        openedAt = null;
+      } else if (armed) {
+        openedAt ??= performance.now();
+        open = reopening(performance.now() - openedAt);
+        if (open >= 1) armed = false;
+      }
+      if (open === irisOpen) return;
+      irisOpen = open;
+      drawIris(iris, open);
+    };
+
+    const hide = (): void => {
+      sceneRefs.current.forEach((node) => {
+        if (node) node.style.display = "none";
+      });
+      [shade, title, bars, texts].forEach((node) => (node.style.opacity = "0"));
+    };
 
     const update = (): void => {
-      const progress = clamp((scrollY - section.offsetTop) / Math.max(1, section.offsetHeight - innerHeight), -0.01, 1);
+      const raw = rawProgress();
+      stepIris(raw);
+      const progress = raw < 0 ? -1 : clamp(raw);
       if (Math.abs(progress - last) < 1e-5) return;
       last = progress;
+      if (progress < 0) {
+        hide();
+        return;
+      }
       const state = reduced ? roadStateStill(progress, COUNT) : roadState(progress, COUNT);
       state.scenes.forEach((scene, i) => {
         const node = sceneRefs.current[i];
@@ -85,6 +127,7 @@ export function Road() {
       { rootMargin: "50% 0px" },
     );
     observer.observe(section);
+    armed = !reduced && rawProgress() < 0;
     update();
     return () => {
       observer.disconnect();
@@ -97,9 +140,9 @@ export function Road() {
       ref={sectionRef}
       id="sur-la-route"
       aria-labelledby="road-title"
-      className="relative h-[520vh] max-md:h-[460vh]"
+      className="relative z-[2] -mt-[100svh] h-[520vh] max-md:h-[460vh]"
     >
-      <div className="sticky top-0 h-svh overflow-hidden">
+      <div className="pointer-events-none sticky top-0 h-svh overflow-hidden">
         {ROAD_SCENES.map((scene, i) => (
           <div
             key={scene.word}
@@ -184,6 +227,8 @@ export function Road() {
             </div>
           ))}
         </div>
+
+        <Iris ref={irisRef} className="absolute inset-0 size-full" />
       </div>
     </section>
   );
