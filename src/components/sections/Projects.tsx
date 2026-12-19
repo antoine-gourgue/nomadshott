@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MediaFrame } from "@/components/media/MediaFrame";
-import { PROJECTS } from "@/lib/content/projects";
+import type { ProjectsSection } from "@/lib/content/home";
 import { SectionHeading } from "./SectionHeading";
 
 /** Column span and ratio of each card of the editorial grid, repeated every six projects. */
@@ -20,23 +20,34 @@ function layoutAt(index: number): (typeof LAYOUT)[number] {
   return LAYOUT[index % LAYOUT.length] ?? LAYOUT[0];
 }
 
+/** Props of {@link Projects}. */
+export interface ProjectsProps {
+  readonly section: ProjectsSection;
+  /** Two-digit section number. */
+  readonly number: string;
+}
+
 /**
  * Editorial grid of the projects, each labelled with its craft and linking to its page.
  * Photos in black and white at rest, in colour on hover.
  */
-export function Projects() {
+export function Projects({ section, number }: ProjectsProps) {
   return (
-    <section id="projets" aria-labelledby="projects-title" className="px-(--gutter) py-[clamp(96px,14vh,160px)]">
+    <section
+      id={section.anchor}
+      aria-labelledby={`${section.key}-title`}
+      className="px-(--gutter) py-[clamp(96px,14vh,160px)]"
+    >
       <SectionHeading
-        section="projects"
-        label="Projets"
-        title="Projets"
-        titleId="projects-title"
-        line="Photo et vidéo, chacun avec sa page : client, rôle, matériel."
+        number={number}
+        label={section.texts.label}
+        title={section.texts.title}
+        titleId={`${section.key}-title`}
+        line={section.texts.line}
       />
 
       <ul className="m-0 mt-12 grid list-none grid-cols-1 gap-x-5 gap-y-10 p-0 md:grid-cols-12 md:gap-y-14">
-        {PROJECTS.map((project, i) => (
+        {section.projects.map((project, i) => (
           <li key={project.slug} className={layoutAt(i).span}>
             <Link href={`/projets/${project.slug}`} className="group block">
               <div className={`relative w-full overflow-hidden ${layoutAt(i).ratio}`}>

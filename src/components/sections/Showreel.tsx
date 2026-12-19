@@ -1,17 +1,24 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { SHOWREEL } from "@/lib/content/showreel";
+import type { ShowreelSection } from "@/lib/content/home";
 import { SectionHeading } from "./SectionHeading";
+
+/** Props of {@link Showreel}. */
+export interface ShowreelProps {
+  readonly section: ShowreelSection;
+  /** Two-digit section number. */
+  readonly number: string;
+}
 
 /**
  * Showreel in a full-width 16:9 frame. Plays only on click, with sound and controls;
  * never autoplays. Shows a « to provide » frame until the file exists.
  */
-export function Showreel() {
+export function Showreel({ section, number }: ShowreelProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
-  const { src, poster, brief } = SHOWREEL;
+  const { src, poster, brief } = section.video;
 
   const play = (): void => {
     const video = videoRef.current;
@@ -22,13 +29,17 @@ export function Showreel() {
   };
 
   return (
-    <section id="showreel" aria-labelledby="showreel-title" className="px-(--gutter) py-[clamp(96px,14vh,160px)]">
+    <section
+      id={section.anchor}
+      aria-labelledby={`${section.key}-title`}
+      className="px-(--gutter) py-[clamp(96px,14vh,160px)]"
+    >
       <SectionHeading
-        section="showreel"
-        label="Showreel"
-        title="Showreel"
-        titleId="showreel-title"
-        line="Tournages récents, en une bande. Lecture au clic, avec le son."
+        number={number}
+        label={section.texts.label}
+        title={section.texts.title}
+        titleId={`${section.key}-title`}
+        line={section.texts.line}
       />
 
       <div className="relative mt-12 aspect-video w-full overflow-hidden bg-black">
