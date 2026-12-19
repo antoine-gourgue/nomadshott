@@ -14,11 +14,21 @@ import type { SiteIdentity } from "./site";
 /** Cache tag of everything read from the back office, refreshed when the studio publishes. */
 export const CONTENT_TAG = "sanity";
 
+/**
+ * Tags the cached content and sets its lifetime: an hour once online, where the publish
+ * webhook refreshes it, a few seconds in development, which the webhook cannot reach.
+ * Called inside each cached read.
+ */
+function cacheContent(): void {
+  cacheTag(CONTENT_TAG);
+  if (process.env.NODE_ENV === "development") cacheLife("seconds");
+  else cacheLife("hours");
+}
+
 /** Identity of the site from the back office. */
 async function fetchSettings(): Promise<SiteIdentity> {
   "use cache";
-  cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheContent();
   const raw = await client.fetch<Partial<Record<keyof SiteIdentity, string | null>> | null>(SETTINGS_QUERY);
   return toSiteIdentity(raw, SITE);
 }
@@ -26,8 +36,7 @@ async function fetchSettings(): Promise<SiteIdentity> {
 /** Home sections from the back office, or null while its home page does not exist. */
 async function fetchHome(): Promise<HomeSection[] | null> {
   "use cache";
-  cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheContent();
   const [raw, site] = await Promise.all([
     client.fetch<{ sections?: RawSection[] | null } | null>(HOME_QUERY),
     fetchSettings(),
@@ -38,8 +47,7 @@ async function fetchHome(): Promise<HomeSection[] | null> {
 /** Projects from the back office: those of the home grid in its order, then the others. */
 async function fetchProjects(): Promise<Project[]> {
   "use cache";
-  cacheTag(CONTENT_TAG);
-  cacheLife("hours");
+  cacheContent();
   const raw = await client.fetch<{ grid?: (RawProject | null)[] | null; all?: RawProject[] | null }>(PROJECTS_QUERY);
   const grid = toProjects(raw.grid);
   const listed = new Set(grid.map((project) => project.slug));
