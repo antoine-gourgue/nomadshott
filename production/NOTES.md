@@ -247,3 +247,16 @@ réincrustation des vraies captures sur les écrans dans la vidéo (suivi des 4 
 - Brouillons à confirmer : offres, livrables et délais des prestations (7 j, 2-3 sem., 72 h, 2 sem.), les 4 étapes de la
   méthode, les 6 réponses de la FAQ (déplacements, droits, formats, acompte 30 %, retouches), les phrases des scènes.
 - Jamais inventés : clients, avis, chiffres clés ; leurs emplacements restent « à fournir ».
+
+## Photos du client — 2026-12-19
+
+- 41 photos reprises de son site actuel (nomadshot.fr/work, galeries Événements, Sports, Portrait, Paysages, Divers),
+  à sa demande, redimensionnées (2 400 px au plus pour les scènes plein écran, 1 600 pour les projets, 900 pour
+  Instagram), métadonnées retirées, dans `public/photos/` (`route/`, `projets/`, `instagram/`).
+- Sur la route : Bardenas (Partir), rocher de la Vierge (Repérer), grosse vague (Tourner), course hippique (Livrer).
+- Projets : six séries photo tirées des galeries (Grosse houle, Courses hippiques, Maroc, Mariage, Montagne,
+  Côte basque). À confirmer : titres, phrases, clients, années, rôles ; vraies vidéos pour les projets vidéo.
+- Instagram : neuf photos du site en attendant le choix des vraies publications.
+- Écartées : les photos de rugby (US Dax) qui portent le filigrane « @mypic_s », dont l'auteur est à confirmer.
+- Toujours à fournir : Graphisme (aucun travail graphique sur le site actuel), Avant / après (photo brute et
+  retouchée), réglages de prise de vue (EXIF retirés par l'hébergeur du site actuel).
