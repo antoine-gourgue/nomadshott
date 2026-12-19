@@ -4,9 +4,13 @@ import { Header } from "@/components/layout/Header";
 import { ProgressBar } from "@/components/layout/ProgressBar";
 import { ContactCall } from "@/components/sections/ContactCall";
 import { Gear } from "@/components/sections/Gear";
+import { Projects } from "@/components/sections/Projects";
+import { Road } from "@/components/sections/Road";
+import { Showreel } from "@/components/sections/Showreel";
 
 /**
- * Home page: the gear film scrubbed by the scroll, then the gear list and the call to contact.
+ * Home page: the gear film scrubbed by the scroll, then the road scenes, the showreel,
+ * the projects, the gear list and the call to contact.
  */
 export default function Home() {
   return (
@@ -15,6 +19,9 @@ export default function Home() {
       <Header />
       <main>
         <FilmScene />
+        <Road />
+        <Showreel />
+        <Projects />
         <Gear />
         <ContactCall />
       </main>
