@@ -1,5 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { client } from "@/sanity/client";
+import { draftMode } from "next/headers";
+import type { SanityClient } from "next-sanity";
+import { client, previewClient, readToken } from "@/sanity/client";
 import { sanityConfigured } from "@/sanity/env";
 import { toHomeSections, toProjects, toSiteIdentity } from "@/sanity/map";
 import type { RawProject, RawSection } from "@/sanity/map";
@@ -31,11 +33,21 @@ function cacheContent(): void {
   else cacheLife("hours");
 }
 
+/**
+ * Client of the request: the drafts while the studio's preview is open (draft mode on and
+ * a read token set), the published content otherwise. Cached reads re-run on every
+ * request in draft mode, so the preview never serves a stale draft.
+ */
+async function reader(): Promise<SanityClient> {
+  const { isEnabled } = await draftMode();
+  return isEnabled && readToken ? previewClient : client;
+}
+
 /** Identity of the site from the back office. */
 async function fetchSettings(): Promise<SiteIdentity> {
   "use cache";
   cacheContent();
-  const raw = await client.fetch<Partial<Record<keyof SiteIdentity, string | null>> | null>(SETTINGS_QUERY);
+  const raw = await (await reader()).fetch<Partial<Record<keyof SiteIdentity, string | null>> | null>(SETTINGS_QUERY);
   return toSiteIdentity(raw, SITE);
 }
 
@@ -43,8 +55,9 @@ async function fetchSettings(): Promise<SiteIdentity> {
 async function fetchHome(): Promise<HomeSection[] | null> {
   "use cache";
   cacheContent();
+  const sanity = await reader();
   const [raw, site] = await Promise.all([
-    client.fetch<{ sections?: RawSection[] | null } | null>(HOME_QUERY),
+    sanity.fetch<{ sections?: RawSection[] | null } | null>(HOME_QUERY),
     fetchSettings(),
   ]);
   return raw ? toHomeSections(raw.sections, site) : null;
@@ -54,7 +67,7 @@ async function fetchHome(): Promise<HomeSection[] | null> {
 async function fetchProjects(): Promise<Project[]> {
   "use cache";
   cacheContent();
-  const raw = await client.fetch<{ grid?: (RawProject | null)[] | null; all?: RawProject[] | null }>(PROJECTS_QUERY);
+  const raw = await (await reader()).fetch<{ grid?: (RawProject | null)[] | null; all?: RawProject[] | null }>(PROJECTS_QUERY);
   const grid = toProjects(raw.grid);
   const listed = new Set(grid.map((project) => project.slug));
   return [...grid, ...toProjects(raw.all).filter((project) => !listed.has(project.slug))];

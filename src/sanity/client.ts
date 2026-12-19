@@ -12,3 +12,9 @@ export const client = createClient({
   useCdn: false,
   perspective: "published",
 });
+
+/** Token allowed to read the drafts (`SANITY_API_READ_TOKEN`, Viewer role), server side only. */
+export const readToken = process.env.SANITY_API_READ_TOKEN ?? "";
+
+/** Client reading the drafts over the published content, for the studio's preview. */
+export const previewClient = client.withConfig({ token: readToken, perspective: "drafts" });
